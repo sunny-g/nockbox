@@ -1,0 +1,15 @@
+{
+  "name": "@nockbox/nockbox",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "nockbox_bg.wasm",
+    "nockbox.js",
+    "nockbox.d.ts"
+  ],
+  "main": "nockbox.js",
+  "types": "nockbox.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
