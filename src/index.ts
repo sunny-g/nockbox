@@ -1,11 +1,17 @@
 import { serve } from "bun";
-import wasmModule from "./lib.rs";
 import index from "./index.html";
 
 const server = serve({
   routes: {
     // Serve index.html for all unmatched routes.
     "/*": index,
+    "/nockbox_bg.wasm": {
+      async GET(req) {
+        console.log("requesting wasm");
+        const file = Bun.file("pkg/nockbox_bg.wasm");
+        return new Response(file);
+      },
+    },
 
     "/api/hello": {
       async GET(req) {
