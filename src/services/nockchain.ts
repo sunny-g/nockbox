@@ -1,80 +1,84 @@
 import init, {
-  initSync,
   ExtendedKey,
-  NockchainTx,
-  Note,
-  SpendCondition,
-  Version,
-  Name,
-  NoteData,
-  TxBuilder,
   Pkh,
-  Digest,
+  SpendCondition,
+  LockPrimitive,
+  LockTim,
+  NockchainTx,
   GrpcClient,
+  deriveMasterKeyFromMnemonic,
   deriveMasterKey,
   hashPublicKey,
   signMessage,
   verifySignature,
+  TxBuilder,
+  Note,
+  Digest,
+} from "pkg/nockbox.js";
+import * as nockbox from "pkg/nockbox.js";
+
+export {
+  GrpcClient,
+  Name,
+  Note,
+  SpendCondition,
+  TxBuilder,
+  Pkh,
+  Digest,
+  SpendBuilder,
+  Seed,
+  LockRoot,
+  NoteData,
+  Version,
 } from "pkg/nockbox.js";
 
 await init({ module_or_path: "nockbox_bg.wasm" });
+(window as any).deriveMasterKeyFromMnemonic = deriveMasterKeyFromMnemonic;
+(window as any).deriveMasterKey = deriveMasterKey;
+(window as any).hashPublicKey = hashPublicKey;
+(window as any).signMessage = signMessage;
+(window as any).verifySignature = verifySignature;
+(window as any).nockbox = nockbox;
+
+export const CLIENT = new GrpcClient("http://bigmaxenergy:3001");
+(window as any).CLIENT = CLIENT;
 
 export function generateRandomKeypair(): ExtendedKey {
   const seed = crypto.getRandomValues(new Uint8Array(32));
   return deriveMasterKey(seed);
 }
 
-export function initTxBuilder(fee_per_word: bigint): TxBuilder {
-  return new TxBuilder(fee_per_word);
-}
-
-export function createTransaction(
-  inputs: { firstName: string; lastName: string; amount: bigint }[],
-  outputs: { recipient: string; amount: bigint }[],
-  fee: bigint,
-  lock: { mOfN: string; publicKeys: string[] } | null,
-): {
-  tx: NockchainTx;
-  builder: TxBuilder;
-  spendConditions: SpendCondition[];
-} | null {
-  try {
-    if (outputs.length === 0) {
-      throw new Error("Transaction must have at least one output.");
-    }
-
-    const txBuilder = new TxBuilder(fee);
-    // ... (rest of the code)
-    txBuilder.validate();
-
-    return { tx: txBuilder.build(), builder: txBuilder, spendConditions };
-  } catch (e) {
-    console.error(e);
-    return null;
-  }
-}
-
-export function signTransaction(
-  builder: TxBuilder,
-  spendConditions: SpendCondition[],
-  privateKey: string,
-): NockchainTx {
-  const privateKeyBytes = new TextEncoder().encode(privateKey);
-  builder.sign(privateKeyBytes);
-  return builder.build();
+export function buildTransaction(
+  sender: Digest,
+  recipient: Digest,
+  notes: Note[],
+  multisigPkh: Pkh,
+  amount: BigInt,
+): TxBuilder {
+  const builder = new TxBuilder(BigInt(1 << 15).valueOf());
+  builder.simpleSpend(
+    notes,
+    [
+      new SpendCondition([
+        LockPrimitive.newPkh(multisigPkh),
+        LockPrimitive.newTim(LockTim.coinbase()),
+      ]),
+    ],
+    recipient,
+    amount.valueOf(),
+    null, // no fee override
+    sender, // refund to sender
+    true, // include lock data
+  );
+  return builder;
 }
 
 export async function transmitTransaction(tx: NockchainTx) {
   try {
-    const client = new GrpcClient("http://localhost:8080");
     const rawTx = tx.toRawTx();
-    const response = await client.sendTransaction(rawTx.toProtobuf());
+    const response = await CLIENT.sendTransaction(rawTx.toProtobuf());
     console.log("Transaction sent:", response);
   } catch (e) {
     console.error(e);
   }
-}
-
-export function serializeTransaction(tx: NockchainTx): Uint8Array {
-  return tx.toJam();
 }

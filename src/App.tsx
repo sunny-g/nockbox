@@ -1,7 +1,7 @@
-import React from "react";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { HomePage } from "./pages/HomePage";
+import { Toaster } from "./components/ui/sonner";
 
 export function App() {
   return (
@@ -11,6 +11,7 @@ export function App() {
         <HomePage />
       </main>
       <Footer />
+      <Toaster />
     </div>
   );
 }
