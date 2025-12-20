@@ -1,21 +1,23 @@
-# bun-react-tailwind-shadcn-template
+# nockbox wallet multi-sig app
 
-To install dependencies:
+Install deps:
 
 ```bash
 bun install
 ```
 
-To start a development server:
+Start Envoy:
 
 ```bash
-bun dev
+envoy -c envoy.yaml
 ```
 
-To run for production:
+Then start the dev server (pointing to whichever envoy url):
 
 ```bash
-bun start
+ENVOY_URL=http://localhost:3001 bun run dev
 ```
 
-This project was created using `bun init` in bun v1.3.4. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Note:
+
+I did not get the transaction finalization and submission to work, but can discuss the codebase and (equally important, considering the limited time I had to pursue this) the dev workflow I used to get this far while buying time to better understand the underlying concepts and details.

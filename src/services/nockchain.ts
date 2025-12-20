@@ -40,7 +40,9 @@ await init({ module_or_path: "nockbox_bg.wasm" });
 (window as any).verifySignature = verifySignature;
 (window as any).nockbox = nockbox;
 
-export const CLIENT = new GrpcClient("http://bigmaxenergy:3001");
+export const CLIENT = new GrpcClient(
+  process.env.ENVOY_URL || "http://localhost:3001",
+);
 (window as any).CLIENT = CLIENT;
 
 export function generateRandomKeypair(): ExtendedKey {

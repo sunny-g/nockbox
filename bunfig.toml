@@ -1,6 +1,3 @@
-# wasm loader config
-preload = ["./node_modules/rust-wasmpack-loader/bun/preload.js"]
-
 [serve.static]
 plugins = ["bun-plugin-tailwind"]
-env = "BUN_PUBLIC_*"
+env = "ENV*"
